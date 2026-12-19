@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <LangVersion>10</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>SCP294</AssemblyName>
+    <RootNamespace>SCP294</RootNamespace>
+    <Version>0.4.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    Paths to the game and EXILED files on this PC.
+    If you move the server or EXILED, change them here (or pass /p:SlManaged=... to dotnet build).
+  -->
+  <PropertyGroup>
+    <!-- Set the SCPSL_SERVER environment variable (or /p:SlServer=...) to your dedicated server folder. -->
+    <SlServer Condition="'$(SlServer)' == ''">$(SCPSL_SERVER)</SlServer>
+    <SlServer Condition="'$(SlServer)' == ''">D:\SteamLibrary\steamapps\common\SCP Secret Laboratory Dedicated Server</SlServer>
+    <SlManaged Condition="'$(SlManaged)' == ''">$(SlServer)\SCPSL_Data\Managed</SlManaged>
+    <ExiledPlugins Condition="'$(ExiledPlugins)' == ''">$(APPDATA)\EXILED\Plugins</ExiledPlugins>
+    <LabApiDeps Condition="'$(LabApiDeps)' == ''">$(APPDATA)\SCP Secret Laboratory\LabAPI\dependencies\global</LabApiDeps>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EXILED -->
+    <Reference Include="Exiled.API" HintPath="$(LabApiDeps)\Exiled.API.dll" Private="false" />
+    <Reference Include="Exiled.Events" HintPath="$(ExiledPlugins)\Exiled.Events.dll" Private="false" />
+    <Reference Include="Exiled.Permissions" HintPath="$(ExiledPlugins)\Exiled.Permissions.dll" Private="false" />
+
+    <!-- Game -->
+    <Reference Include="Assembly-CSharp" HintPath="$(SlManaged)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(SlManaged)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="CommandSystem.Core" HintPath="$(SlManaged)\CommandSystem.Core.dll" Private="false" />
+    <Reference Include="LabApi" HintPath="$(SlManaged)\LabApi.dll" Private="false" />
+    <Reference Include="Mirror" HintPath="$(SlManaged)\Mirror.dll" Private="false" />
+    <Reference Include="NorthwoodLib" HintPath="$(SlManaged)\NorthwoodLib.dll" Private="false" />
+    <Reference Include="Pooling" HintPath="$(SlManaged)\Pooling.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(SlManaged)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(SlManaged)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(SlManaged)\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(SlManaged)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(SlManaged)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(SlManaged)\UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- Sound clips: raw 16-bit mono 48 kHz PCM, embedded into the DLL. -->
+  <ItemGroup>
+    <EmbeddedResource Include="assets\voices.pcm" LogicalName="SCP294.voices.pcm" Condition="Exists('assets\voices.pcm')" />
+  </ItemGroup>
+
+  <!-- After each build, copy the plugin into EXILED's plugin folder. Restart the server to load it. -->
+  <Target Name="CopyToExiled" AfterTargets="Build" Condition="Exists('$(ExiledPlugins)')">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ExiledPlugins)" />
+    <Message Importance="high" Text="Copied $(TargetFileName) to $(ExiledPlugins)" />
+  </Target>
+
+</Project>

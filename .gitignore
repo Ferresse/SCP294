@@ -1,0 +1,11 @@
+bin/
+obj/
+build.log
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Game audio (Northwood copyright) - add it locally, see README
+assets/*.pcm
+assets/*.mp3
